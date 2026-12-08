@@ -1,0 +1,44 @@
+[project]
+name = "python_project_inspector"
+version = "0.1.0"
+description = "Static analyser of Python projects: import graph, cycles, reports."
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+inspect = "inspector.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "mypy>=1.10",
+    "ruff>=0.5",
+]
+
+[build-system]
+requires = ["uv_build>=0.8,<0.10"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "inspector"
+module-root = ""
+
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["inspector"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+# E/F — ошибки и стиль, I — порядок импортов, B — типичные баги,
+# UP — современный синтаксис, SIM — упрощения.
