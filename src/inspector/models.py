@@ -6,9 +6,11 @@ from pathlib import Path
 class Severity(StrEnum):
     """Message error level."""
 
-    ERROR = "error"
-    WARNING = "warning"
+    DEBUG = "debug"
     INFO = "info"
+    WARNING = "warning"
+    ERROR = "error"
+    CRITICAL = "critical"
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,6 +38,7 @@ class DiagnosticMessage:
     """Diagnostic Message: error, dynamic import etc."""
 
     severity: Severity
+    timestamp: int
     path: Path
     message: str
     line: int | None = None
@@ -56,8 +59,8 @@ class ImportRelation:
     is_local - is user created package
     """
 
-    imported_module: Module
-    target_module: Module
+    imported_module: str
+    target_module: str
     line: int
     is_local: bool
 
@@ -74,7 +77,7 @@ class AnalysisResult:
     root: Path
     modules: tuple[Module, ...]
     imports: tuple[ImportRelation, ...]
-    diagnostics: tuple[Diagnostic, ...]
+    diagnostics: tuple[DiagnosticMessage, ...]
     cycles - a → b → a.
     duration_seconds: float
     """
