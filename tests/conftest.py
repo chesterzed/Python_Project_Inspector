@@ -1,7 +1,22 @@
-from collections.abc import Callable
+import logging
+import os
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
+
+from inspector.config import PREFIX
+
+
+@pytest.fixture(autouse=True)
+def isolated_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """No user .env, INSPECTOR_* variables or leftover log handlers."""
+    monkeypatch.chdir(tmp_path)
+    for name in list(os.environ):
+        if name.startswith(PREFIX):
+            monkeypatch.delenv(name)
+    yield
+    logging.basicConfig(level=logging.WARNING, handlers=[logging.NullHandler()], force=True)
 
 
 @pytest.fixture

@@ -57,9 +57,7 @@ def test_package_does_not_import_itself() -> None:
 
 @pytest.mark.parametrize(("source", "level"), [("main", 1), ("app.utils", 2)])
 def test_relative_import_beyond_top_level(source: str, level: int) -> None:
-    relations, diagnostics = resolve_imports(
-        MODULES, {source: [RawImport(None, ("x",), level, 1)]}
-    )
+    relations, diagnostics = resolve_imports(MODULES, {source: [RawImport(None, ("x",), level, 1)]})
 
     assert relations == ()
     assert [d.severity for d in diagnostics] == [Severity.WARNING]

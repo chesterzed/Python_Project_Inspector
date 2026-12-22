@@ -1,13 +1,9 @@
 import json
-import logging
-import os
-from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 
 from inspector.cli import main
-from inspector.config import PREFIX
 from inspector.models import AnalysisResult
 from inspector.storage import RunInfo, Storage
 
@@ -31,17 +27,6 @@ class InMemoryStorage(Storage):
             for i, r in enumerate(self._results, start=1)
         ]
         return runs[::-1][:limit]
-
-
-@pytest.fixture(autouse=True)
-def isolated_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """No user .env, INSPECTOR_* variables or leftover log handlers."""
-    monkeypatch.chdir(tmp_path)
-    for name in list(os.environ):
-        if name.startswith(PREFIX):
-            monkeypatch.delenv(name)
-    yield
-    logging.basicConfig(level=logging.WARNING, handlers=[logging.NullHandler()], force=True)
 
 
 def test_scan_lists_functions_and_creates_no_database(
@@ -129,9 +114,7 @@ def test_empty_history(capsys: pytest.CaptureFixture[str]) -> None:
         (["show", "99"], "not found"),
     ],
 )
-def test_expected_errors(
-    argv: list[str], message: str, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_expected_errors(argv: list[str], message: str, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(argv, InMemoryStorage()) == 1
 
     captured = capsys.readouterr()
