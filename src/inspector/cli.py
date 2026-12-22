@@ -140,4 +140,5 @@ def _fail(error: Exception | str) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    err = main()
+    sys.exit(err)

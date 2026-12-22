@@ -1,12 +1,13 @@
 import json
 import logging
 import sqlite3
+from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any
 
 from inspector.models import AnalysisResult, DiagnosticMessage, ImportRelation, Module, Severity
 from inspector.report import to_dict
@@ -48,13 +49,16 @@ class RunInfo:
     error_count: int
 
 
-class Storage(Protocol):
+class Storage(ABC):
     """Anything that can save and load analysis results."""
 
+    @abstractmethod
     def save(self, result: AnalysisResult) -> int: ...
 
+    @abstractmethod
     def get(self, run_id: int) -> AnalysisResult | None: ...
 
+    @abstractmethod
     def list_runs(self, limit: int = 20) -> list[RunInfo]: ...
 
 
@@ -62,7 +66,7 @@ def _utc_now() -> datetime:
     return datetime.now(UTC)
 
 
-class SqliteStorage:
+class SqliteStorage(Storage):
     """Storage in a SQLite file, one row per analysis run."""
 
     def __init__(self, path: Path, clock: Callable[[], datetime] = _utc_now) -> None:
@@ -95,7 +99,7 @@ class SqliteStorage:
         return run_id
 
     def get(self, run_id: int) -> AnalysisResult | None:
-        """Saved result by id, None if there is no such run."""
+        """Get saved result by id, None if there is no such run."""
         with self._connect() as connection:
             row = connection.execute(
                 "SELECT result_json FROM runs WHERE id = ?", (run_id,)

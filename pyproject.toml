@@ -3,7 +3,9 @@ name = "python_project_inspector"
 version = "0.1.0"
 description = "Static analyser of Python projects: import graph, cycles, reports."
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "python-dotenv>=1.2.4",
+]
 readme = "README.md"
 
 [project.scripts]
@@ -41,5 +43,5 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
-# E/F — ошибки и стиль, I — порядок импортов, B — типичные баги,
-# UP — современный синтаксис, SIM — упрощения.
+# E/F errors and style, I import order, B likely bugs,
+# UP modern syntax, SIM simplifications.
